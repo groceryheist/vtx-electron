@@ -1,0 +1,7 @@
+node_modules/
+dist/
+tools/*
+!tools/README.md
+*.log
+.DS_Store
+test/smoke/out/

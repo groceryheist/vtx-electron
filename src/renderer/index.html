@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:" />
+  <title>VTX - Vocal Training Exercise</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-title">
+      <h1>VTX</h1>
+      <div class="subtitle" id="subtitle">VOCAL TRAINING EXERCISE // LOCAL ANALYSIS</div>
+    </div>
+    <div class="header-controls">
+      <button id="monitorButton" class="btn btn-ghost">LIVE MONITOR  OFF</button>
+      <div class="sensitivity">
+        <label id="sensitivityLabel" for="sensitivity">MIC SENSITIVITY  57%</label>
+        <input id="sensitivity" type="range" min="0" max="100" value="57" step="1" />
+      </div>
+      <select id="language" class="select" aria-label="Language"></select>
+      <button id="listenButton" class="btn btn-primary">Start session</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button class="tab active" data-tab="practice" role="tab">Training</button>
+    <button class="tab" data-tab="reference" role="tab">Reference</button>
+    <button class="tab" data-tab="language" role="tab">Language metrics</button>
+    <button class="tab" data-tab="appendix" role="tab">Appendix</button>
+    <button class="tab" data-tab="settings" role="tab">Settings</button>
+  </nav>
+
+  <main class="pages">
+    <!-- ================= Training ================= -->
+    <section class="page active" id="page-practice">
+      <div class="dashboard">
+        <h2 id="dashTitle">Live feedback</h2>
+        <p class="muted caps" id="dashSubtitle">TRACK PITCH, RANGE, AND SPECTRUM. BUILD CONTROL AND REPEATABILITY.</p>
+
+        <div class="cards">
+          <div class="card" style="--accent:#ff4d65"><div class="card-label" id="pitchLabel">PITCH</div><div class="card-value" id="pitchValue">-</div><div class="card-note" id="pitchNote">AWAITING INPUT</div></div>
+          <div class="card" style="--accent:#dc3441"><div class="card-label" id="rangeLabel">PITCH RANGE</div><div class="card-value" id="rangeValue">-</div><div class="card-note" id="rangeNote">30-second working range</div></div>
+          <div class="card" style="--accent:#b22a36"><div class="card-label" id="brightLabel">SPECTRAL BRIGHTNESS</div><div class="card-value" id="brightValue">-</div><div class="card-note" id="brightNote">relative spectrum metric</div></div>
+        </div>
+
+        <div class="strip">
+          <div class="mini" style="--accent:#f54757"><div class="mini-label" id="levelLabel">RELATIVE LEVEL</div><div class="mini-row"><span class="mini-value" id="levelValue">-</span><span class="mini-note" id="levelNote">uncalibrated</span></div></div>
+          <div class="mini" style="--accent:#d63644"><div class="mini-label" id="confLabel">PITCH CONFIDENCE</div><div class="mini-row"><span class="mini-value" id="confValue">-</span><span class="mini-note" id="confNote">periodicity</span></div></div>
+          <div class="mini" style="--accent:#ae2a35"><div class="mini-label" id="stabLabel">PITCH STABILITY</div><div class="mini-row"><span class="mini-value" id="stabValue">-</span><span class="mini-note" id="stabNote">30s standard deviation</span></div></div>
+        </div>
+
+        <div class="strip">
+          <div class="mini" style="--accent:#f24d60"><div class="mini-label">F1 ESTIMATE</div><div class="mini-row"><span class="mini-value" id="f1Value">-</span><span class="mini-note" id="f1Note">confidence 0%</span></div></div>
+          <div class="mini" style="--accent:#d13444"><div class="mini-label">F2 ESTIMATE</div><div class="mini-row"><span class="mini-value" id="f2Value">-</span><span class="mini-note">controlled vowels</span></div></div>
+          <div class="mini" style="--accent:#ab2a36"><div class="mini-label">F3 ESTIMATE</div><div class="mini-row"><span class="mini-value" id="f3Value">-</span><span class="mini-note">mic-relative</span></div></div>
+        </div>
+
+        <div class="chart-box">
+          <h3 id="chartTitle">Live pitch · last 30 seconds</h3>
+          <canvas id="liveChart" class="chart" height="170"></canvas>
+        </div>
+
+        <div class="quality">
+          <div class="tracker" style="--accent:#ff3044"><div class="tracker-head"><span class="tracker-label" id="fryLabel">VOCAL FRY ACTIVITY</span><span class="tracker-value" id="fryValue">LOW 0%</span></div><div class="bar"><div class="bar-fill" id="fryBar"></div></div><div class="tracker-ends"><span id="fryLow">LOW</span><span id="fryHigh">HIGH</span></div></div>
+          <div class="tracker" style="--accent:#c42232"><div class="tracker-head"><span class="tracker-label" id="weightLabel">VOCAL WEIGHT</span><span class="tracker-value" id="weightValue">MOD 50%</span></div><div class="bar"><div class="bar-fill" id="weightBar"></div></div><div class="tracker-ends"><span id="weightLow">LIGHTER</span><span id="weightHigh">HEAVIER</span></div></div>
+          <div class="tracker" style="--accent:#e84a5f"><div class="tracker-head"><span class="tracker-label" id="nasalLabel">NASAL RESONANCE PROXY</span><span class="tracker-value" id="nasalValue">LOW 0%</span></div><div class="bar"><div class="bar-fill" id="nasalBar"></div></div><div class="tracker-ends"><span id="nasalLow">LOW</span><span id="nasalHigh">HIGH</span></div></div>
+        </div>
+
+        <div class="drill">
+          <div class="drill-head"><span class="drill-title" id="drillTitle">TRAINING DRILL // 01 · PITCH LOCK</span><button class="btn btn-small" id="nextDrill">NEXT DRILL  &gt;</button></div>
+          <div class="drill-prompt" id="drillPrompt">Hold: me — may — me</div>
+          <div class="drill-instruction muted" id="drillInstruction">5 REPS · Hold one pitch for 4 seconds. Keep the trace narrow.</div>
+        </div>
+      </div>
+
+      <div class="studio">
+        <h2 id="studioHeading">A/B TAKE COMPARISON</h2>
+        <div class="studio-status" id="studioStatus">RECORD · REVIEW · COMPARE · SAVE ONLY WHEN YOU CHOOSE</div>
+        <div class="take" data-take="0">
+          <div class="take-summary"><div class="take-line1" id="takeLine1-0">EMPTY TAKE</div><div class="take-line2 muted" id="takeLine2-0"></div></div>
+          <canvas class="take-canvas" id="takeCanvas-0" height="78"></canvas>
+          <div class="take-buttons"><button class="btn btn-take" data-action="record" data-take="0">RECORD A</button><button class="btn btn-take" data-action="replay" data-take="0" disabled>REPLAY A</button><button class="btn btn-take" data-action="clear" data-take="0" disabled>CLEAR A</button><button class="btn btn-take" data-action="save" data-take="0" disabled>SAVE A</button></div>
+        </div>
+        <div class="take" data-take="1">
+          <div class="take-summary"><div class="take-line1" id="takeLine1-1">EMPTY TAKE</div><div class="take-line2 muted" id="takeLine2-1"></div></div>
+          <canvas class="take-canvas" id="takeCanvas-1" height="78"></canvas>
+          <div class="take-buttons"><button class="btn btn-take" data-action="record" data-take="1">RECORD B</button><button class="btn btn-take" data-action="replay" data-take="1" disabled>REPLAY B</button><button class="btn btn-take" data-action="clear" data-take="1" disabled>CLEAR B</button><button class="btn btn-take" data-action="save" data-take="1" disabled>SAVE B</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Reference ================= -->
+    <section class="page" id="page-reference">
+      <div class="reference">
+        <h2 id="refHeading">YouTube or local-file reference analysis</h2>
+        <p class="muted" id="refIntro">Analyze a segment separately with the same metrics as live training. Drag across the graph to select a range for replay or looping.</p>
+        <input id="refUrl" class="input" type="url" placeholder="https://www.youtube.com/watch?v=..." spellcheck="false" />
+        <div class="row">
+          <button id="refBrowse" class="btn btn-ghost">Choose MP3 or MP4 file</button>
+          <span class="muted" id="refFileLabel">No local file selected · enter a YouTube URL above or choose a file</span>
+        </div>
+        <div class="row times">
+          <span id="refStartLabel">Start  MM:SS</span>
+          <input id="refStartMin" class="input num" type="number" min="0" max="999" value="0" /><span class="colon">:</span><input id="refStartSec" class="input num" type="number" min="0" max="59" value="0" />
+          <span id="refEndLabel">End  MM:SS</span>
+          <input id="refEndMin" class="input num" type="number" min="0" max="999" value="0" /><span class="colon">:</span><input id="refEndSec" class="input num" type="number" min="0" max="59" value="10" />
+        </div>
+        <label class="check"><input id="refPermission" type="checkbox" /> <span id="refPermissionLabel">I have permission or the right to analyze this material</span></label>
+        <div class="row">
+          <button id="refAnalyze" class="btn btn-primary">Analyze reference</button>
+          <button id="refReplay" class="btn btn-dark" disabled>Replay with cursor</button>
+          <button id="refLoop" class="btn btn-ghost" disabled>Loop selection · OFF</button>
+        </div>
+        <div class="chart-box ref-graph-box">
+          <div class="chart-caption" id="refGraphTitle">REFERENCE PITCH CONTOUR</div>
+          <canvas id="refGraph" class="chart" height="190"></canvas>
+        </div>
+        <div class="quality">
+          <div class="tracker" style="--accent:#ff3044"><div class="tracker-head"><span class="tracker-label" id="refFryLabel">REFERENCE FRY</span><span class="tracker-value" id="refFryValue">LOW 0%</span></div><div class="bar"><div class="bar-fill" id="refFryBar"></div></div><div class="tracker-ends"><span id="refFryLow">LOW</span><span id="refFryHigh">HIGH</span></div></div>
+          <div class="tracker" style="--accent:#c42232"><div class="tracker-head"><span class="tracker-label" id="refWeightLabel">REFERENCE WEIGHT</span><span class="tracker-value" id="refWeightValue">MOD 50%</span></div><div class="bar"><div class="bar-fill" id="refWeightBar"></div></div><div class="tracker-ends"><span id="refWeightLow">LIGHTER</span><span id="refWeightHigh">HEAVIER</span></div></div>
+          <div class="tracker" style="--accent:#e84a5f"><div class="tracker-head"><span class="tracker-label" id="refNasalLabel">NASAL RESONANCE PROXY</span><span class="tracker-value" id="refNasalValue">LOW 0%</span></div><div class="bar"><div class="bar-fill" id="refNasalBar"></div></div><div class="tracker-ends"><span id="refNasalLow">LOW</span><span id="refNasalHigh">HIGH</span></div></div>
+        </div>
+        <pre class="result" id="refResult"></pre>
+      </div>
+    </section>
+
+    <!-- ================= Language metrics ================= -->
+    <section class="page" id="page-language">
+      <div class="language">
+        <h2 id="langHeading">LANGUAGE-SPECIFIC VOCAL METRICS</h2>
+        <p class="muted caps" id="langSubtitle">SELECT THE SPEECH LANGUAGE · EXPLANATIONS FOLLOW THE CURRENT UI LANGUAGE</p>
+        <div class="selectors" id="langSelectors"></div>
+        <div class="lang-card">
+          <h3 id="langCardHeading"></h3>
+          <p class="muted" id="langCardSummary"></p>
+          <div class="chart-box inner">
+            <div class="chart-caption" id="langGraphTitle">LIVE PITCH // LAST 30 SECONDS</div>
+            <canvas id="langChart" class="chart" height="140"></canvas>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-label" id="lmMeanLabel">30S MEAN F0</div><div class="metric-value" id="lmMean">-</div></div>
+            <div class="metric"><div class="metric-label" id="lmSpanLabel">PITCH SPAN</div><div class="metric-value" id="lmSpan">-</div></div>
+            <div class="metric"><div class="metric-label" id="lmStabLabel">PITCH STABILITY</div><div class="metric-value" id="lmStab">-</div></div>
+            <div class="metric"><div class="metric-label" id="lmBrightLabel">BRIGHTNESS</div><div class="metric-value" id="lmBright">0%</div></div>
+            <div class="metric"><div class="metric-label" id="lmWeightLabel">VOCAL WEIGHT</div><div class="metric-value" id="lmWeight">50%</div></div>
+            <div class="metric"><div class="metric-label" id="lmFryLabel">FRY ACTIVITY</div><div class="metric-value" id="lmFry">0%</div></div>
+            <div class="metric"><div class="metric-label" id="lmNasalLabel">NASAL RESONANCE PROXY</div><div class="metric-value" id="lmNasal">0%</div></div>
+          </div>
+          <hr />
+          <div class="red caps bold" id="langIntegratedTitle">INTEGRATED LANGUAGE INDICATORS</div>
+          <div class="integrated" id="langIntegrated"></div>
+          <div class="red caps small bold" id="langHowTitle">HOW THESE CONNECT</div>
+          <p class="muted small" id="langExplanation"></p>
+          <hr />
+          <div class="red caps bold" id="langInfoTitle">LANGUAGE-SPECIFIC METRICS // INFORMATION REFERENCE</div>
+          <ol class="info-list" id="langInfoList"></ol>
+          <div class="red caps small bold" id="langStatusTitle">IMPLEMENTATION STATUS</div>
+          <p class="muted small" id="langStatusBody"></p>
+          <hr />
+          <div class="red caps bold" id="langGenderTitle">GENDER-ASSOCIATED VOCAL PATTERNS // SOCIOPHONETIC TENDENCIES</div>
+          <p class="muted small italic" id="langGenderNote"></p>
+          <ol class="info-list tagged" id="langGenderList"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Appendix ================= -->
+    <section class="page" id="page-appendix">
+      <div class="terminology">
+        <h2 id="termHeading">TERMINOLOGY + METRICS APPENDIX</h2>
+        <p class="muted caps" id="termSubtitle">UNITS, ACOUSTIC MEASURES, LINGUISTIC TERMS, AND INTERPRETATION LIMITS USED THROUGHOUT VTX</p>
+        <div id="termSections"></div>
+      </div>
+    </section>
+
+    <!-- ================= Settings ================= -->
+    <section class="page" id="page-settings">
+      <div class="settings">
+        <h2>AUDIO + ANALYSIS SETTINGS</h2>
+        <div class="red caps small bold">MICROPHONE INPUT</div>
+        <select id="microphone" class="select wide"></select>
+        <div class="red caps small bold">LIVE MONITOR OUTPUT</div>
+        <select id="output" class="select wide"></select>
+        <div class="row"><button id="refreshDevices" class="btn btn-ghost btn-small">REFRESH DEVICES</button><span class="muted small" id="deviceNote">Device names appear after the first microphone permission grant.</span></div>
+        <h3>AUTOMATIC NOISE-FLOOR CALIBRATION</h3>
+        <p class="muted">Stay silent for three seconds. VTX will set the microphone sensitivity above the measured room noise. The manual slider remains available.</p>
+        <button id="calibrate" class="btn btn-danger">CALIBRATE INPUT · 3 SEC</button>
+        <div class="red" id="calibrationStatus"></div>
+        <h3>METRIC DISPLAY</h3>
+        <p class="muted">Proxy metrics use LOW / MODERATE / HIGH interpretation alongside their technical percentage and confidence. Pitch and formants retain physical units.</p>
+        <h3>REFERENCE TOOLS</h3>
+        <p class="muted" id="toolsStatus">Checking for FFmpeg and yt-dlp…</p>
+        <h3>LOCAL DIAGNOSTICS</h3>
+        <p class="muted" id="logPathLabel">Errors are logged without audio.</p>
+        <h3>OPTIONAL SESSION HISTORY</h3>
+        <label class="check"><input id="keepHistory" type="checkbox" /> Keep local take-summary history (never stores audio)</label>
+        <p class="muted small" id="historyPathLabel"></p>
+        <button id="deleteHistory" class="btn btn-dark">DELETE LOCAL HISTORY</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="status" id="status">Microphone is off · audio stays on this device</div>
+    <div class="safety" id="safety"></div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

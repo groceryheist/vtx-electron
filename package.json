@@ -1,0 +1,74 @@
+{
+  "name": "vtx",
+  "productName": "VTX",
+  "version": "1.0.0",
+  "description": "VTX - Vocal Training Exercise. Local voice analysis, structured drills, A/B takes, and reference analysis.",
+  "main": "src/main/main.js",
+  "type": "module",
+  "private": true,
+  "license": "SEE LICENSE IN THIRD-PARTY-NOTICES.txt",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "playwright-core": "^1.49.1"
+  },
+  "build": {
+    "appId": "dev.vtx.app",
+    "productName": "VTX",
+    "artifactName": "VTX-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "README.md",
+      "THIRD-PARTY-NOTICES.txt",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "tools",
+        "to": "tools",
+        "filter": [
+          "**/*",
+          "!README.md"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "zip",
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "VTX analyzes your voice locally to provide live pitch and resonance feedback."
+      },
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Audio"
+    }
+  }
+}

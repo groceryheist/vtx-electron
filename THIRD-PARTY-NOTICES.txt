@@ -1,0 +1,27 @@
+VTX third-party notices
+
+This application is a cross-platform port of VTX-Windows
+(https://github.com/stray-dawgz/VTX-Windows). The voice-analysis algorithms,
+training content, and reference material were ported from that project.
+
+Electron
+Copyright (c) Electron contributors
+Copyright (c) 2013-2020 GitHub Inc.
+MIT License. https://github.com/electron/electron/blob/main/LICENSE
+Electron bundles Chromium and Node.js; their notices are included in the
+packaged application under LICENSES.chromium.html and LICENSE.
+
+FFmpeg (external tool, not included in source)
+FFmpeg is licensed under the LGPL 2.1 or later; some builds are GPL 2 or later.
+https://ffmpeg.org/legal.html
+
+yt-dlp (external tool, not included in source)
+Released into the public domain under The Unlicense.
+https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE
+
+Node.js (external tool used by yt-dlp, not included in source)
+MIT License. https://github.com/nodejs/node/blob/main/LICENSE
+
+Fonts
+The interface uses the operating system's default sans-serif fonts.
+No font files are bundled.
