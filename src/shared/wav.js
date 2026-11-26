@@ -29,20 +29,38 @@ export function createWave(pcm, sampleRate = SAMPLE_RATE) {
   return new Uint8Array(buffer);
 }
 
-/** Cut a canonical 44-byte-header WAV to the [start, end] fraction of its data. */
+/**
+ * Cut a 16-bit PCM WAV to the [start, end] fraction of its data. Walks the RIFF
+ * chunks, so extra chunks (e.g. the LIST/INFO chunk ffmpeg writes) are handled;
+ * the result is a canonical 44-byte-header WAV.
+ */
 export function sliceWave(wav, start, end) {
   if (wav.length <= HEADER) return wav;
-  const data = wav.length - HEADER;
+  const src = new DataView(wav.buffer, wav.byteOffset, wav.byteLength);
+  const tag = (o) => String.fromCharCode(wav[o], wav[o + 1], wav[o + 2], wav[o + 3]);
+  let fmtOffset = -1, dataOffset = -1, dataLength = 0;
+  for (let pos = 12; pos + 8 <= wav.length;) {
+    const id = tag(pos);
+    const len = src.getUint32(pos + 4, true);
+    if (id === 'fmt ') fmtOffset = pos + 8;
+    else if (id === 'data') { dataOffset = pos + 8; dataLength = Math.min(len, wav.length - dataOffset); break; }
+    pos += 8 + len + (len & 1);
+  }
+  if (fmtOffset < 0 || dataOffset < 0) return wav;
+  const blockAlign = src.getUint16(fmtOffset + 12, true) || 2;
   const clampFrac = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const from = HEADER + (Math.trunc(data * clampFrac(start)) & ~1);
-  const to = HEADER + (Math.trunc(data * clampFrac(end)) & ~1);
+  const align = (n) => n - (n % blockAlign);
+  const from = dataOffset + align(Math.trunc(dataLength * clampFrac(start)));
+  const to = dataOffset + align(Math.trunc(dataLength * clampFrac(end)));
   if (to <= from) return wav;
   const result = new Uint8Array(HEADER + to - from);
-  result.set(wav.subarray(0, HEADER), 0);
-  result.set(wav.subarray(from, to), HEADER);
   const view = new DataView(result.buffer);
-  view.setUint32(4, result.length - 8, true);
-  view.setUint32(40, result.length - HEADER, true);
+  const ascii = (offset, text) => { for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i)); };
+  ascii(0, 'RIFF'); view.setUint32(4, result.length - 8, true); ascii(8, 'WAVE');
+  ascii(12, 'fmt '); view.setUint32(16, 16, true);
+  result.set(wav.subarray(fmtOffset, fmtOffset + 16), 20);
+  ascii(36, 'data'); view.setUint32(40, result.length - HEADER, true);
+  result.set(wav.subarray(from, to), HEADER);
   return result;
 }
 

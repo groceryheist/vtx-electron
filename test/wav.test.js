@@ -56,3 +56,20 @@ test('parseWave rejects non-PCM and wrong sample rates', () => {
   const wav = createWave(new Int16Array(10), 48000);
   assert.throws(() => parseWave(wav), /Unexpected audio format/);
 });
+
+test('sliceWave handles ffmpeg-style WAVs with a LIST chunk before data', () => {
+  const pcm = new Int16Array(1000).map((_, i) => i);
+  const base = createWave(pcm);
+  const info = new Uint8Array([...'LIST'].map((c) => c.charCodeAt(0)).concat([4, 0, 0, 0], [...'INFO'].map((c) => c.charCodeAt(0))));
+  const wav = new Uint8Array(base.length + info.length);
+  wav.set(base.subarray(0, 36), 0);
+  wav.set(info, 36);
+  wav.set(base.subarray(36), 36 + info.length);
+  new DataView(wav.buffer).setUint32(4, wav.length - 8, true);
+  const half = sliceWave(wav, 0.25, 0.75);
+  assert.equal(half.length, 44 + 1000);
+  assert.equal(String.fromCharCode(...half.subarray(36, 40)), 'data');
+  const parsed = parseWave(half).samples;
+  assert.equal(parsed.length, 500);
+  assert.ok(Math.abs(parsed[0] - 250 / 32768) < 1e-9);
+});
